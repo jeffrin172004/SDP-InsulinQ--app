@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Doctor Login — RDMS</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: #1F4E79; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+    .login-box { background: white; border-radius: 16px; padding: 40px 36px; width: 380px; box-shadow: 0 8px 32px rgba(0,0,0,0.2); }
+    .login-logo { text-align: center; margin-bottom: 28px; }
+    .login-logo h1 { color: #1F4E79; font-size: 26px; font-weight: 800; }
+    .login-logo p { color: #888; font-size: 13px; margin-top: 4px; }
+    .form-group { margin-bottom: 16px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: #555; margin-bottom: 5px; }
+    input { width: 100%; padding: 10px 12px; border: 1px solid #D5D8DC; border-radius: 8px; font-size: 14px; }
+    input:focus { outline: none; border-color: #2E86C1; box-shadow: 0 0 0 3px rgba(46,134,193,0.15); }
+    .btn { width: 100%; padding: 11px; background: #1F4E79; color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    .btn:hover { background: #2E86C1; }
+    .error { background: #FADBD8; color: #C0392B; padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; }
+  </style>
+</head>
+<body>
+  <div class="login-box">
+    <div class="login-logo">
+      <h1>🩺 RDMS</h1>
+      <p>Remote Diabetes Monitoring System</p>
+      <p style="margin-top: 6px; color: #1F4E79; font-weight: 600;">Doctor Portal</p>
+    </div>
+
+    {% if messages %}
+      {% for msg in messages %}
+        <div class="error">{{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <form method="POST">
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" placeholder="doctor@hospital.com" required>
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn">Sign In</button>
+    </form>
+  </div>
+</body>
+</html>

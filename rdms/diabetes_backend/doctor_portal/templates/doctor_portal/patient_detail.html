@@ -1,0 +1,187 @@
+{% extends "doctor_portal/base.html" %}
+{% block title %}{{ patient.name }} — RDMS{% endblock %}
+
+{% block content %}
+<div style="display:flex; align-items:center; gap:12px; margin-bottom:20px;">
+  <a href="/portal/dashboard/" style="color:#888; text-decoration:none; font-size:13px;">← Dashboard</a>
+  <div class="page-title" style="margin:0;">{{ patient.name }}</div>
+  <span style="color:#888; font-size:13px;">{{ patient.email }}</span>
+  {% if profile %}
+    <span class="badge badge-blue">{{ profile.get_diabetes_type_display }}</span>
+  {% endif %}
+</div>
+
+<!-- Analytics Cards -->
+<div class="grid grid-4" style="margin-bottom: 20px;">
+  <div class="stat-box" style="background:#D6E4F0;">
+    <div class="val" style="color:#1F4E79;">{{ analytics.avg_glucose }}</div>
+    <div class="lbl">Avg Glucose 7d (mg/dL)</div>
+  </div>
+  <div class="stat-box" style="background:#D5F5E3;">
+    <div class="val" style="color:#1E8449;">{{ analytics.time_in_range }}%</div>
+    <div class="lbl">Time in Range</div>
+  </div>
+  <div class="stat-box" style="background:#FADBD8;">
+    <div class="val" style="color:#C0392B;">{{ analytics.hypo_events }}</div>
+    <div class="lbl">Hypo Events</div>
+  </div>
+  <div class="stat-box" style="background:#FDEBD0;">
+    <div class="val" style="color:#E67E22;">{{ analytics.hyper_events }}</div>
+    <div class="lbl">Hyper Events</div>
+  </div>
+</div>
+
+<!-- Charts Row -->
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-title">24-Hour Glucose Trend</div>
+    <canvas id="chart24h" height="180"></canvas>
+    <div style="display:flex; gap:16px; margin-top:10px; font-size:11px; color:#888;">
+      <span>— Glucose</span>
+      <span style="color:#C0392B;">- - Hypo (&lt;70)</span>
+      <span style="color:#E67E22;">- - Hyper (&gt;180)</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">7-Day Glucose Trend</div>
+    <canvas id="chart7d" height="180"></canvas>
+  </div>
+</div>
+
+<!-- Insulin Logs + Alerts Row -->
+<div class="grid grid-2">
+  <!-- Insulin -->
+  <div class="card">
+    <div class="card-title">Insulin Injection History</div>
+    {% if insulin_logs %}
+    <table>
+      <thead><tr><th>Dose</th><th>Source</th><th>Device ID</th><th>Time</th></tr></thead>
+      <tbody>
+        {% for log in insulin_logs %}
+        <tr>
+          <td><strong>{{ log.dose_units }} u</strong></td>
+          <td><span class="badge badge-{% if log.source == 'device' %}blue{% else %}green{% endif %}">{{ log.source }}</span></td>
+          <td><small>{{ log.device_id|default:"—" }}</small></td>
+          <td><small>{{ log.timestamp|date:"M d, H:i" }}</small></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <p style="color:#bbb; padding: 20px 0; text-align:center;">No insulin logs recorded.</p>
+    {% endif %}
+  </div>
+
+  <!-- Alerts -->
+  <div class="card">
+    <div class="card-title">Alerts</div>
+    {% if alerts %}
+    <table>
+      <thead><tr><th>Type</th><th>Message</th><th>Time</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for alert in alerts %}
+        <tr>
+          <td>
+            <span class="badge badge-{% if alert.alert_type == 'hypo' %}red{% elif alert.alert_type == 'hyper' %}orange{% else %}blue{% endif %}">
+              {{ alert.alert_type }}
+            </span>
+          </td>
+          <td><small>{{ alert.message }}</small></td>
+          <td><small>{{ alert.timestamp|date:"M d, H:i" }}</small></td>
+          <td>
+            {% if alert.resolved %}
+              <span class="badge badge-green">Resolved</span>
+            {% else %}
+              <span class="badge badge-red">Active</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if not alert.resolved %}
+              <a href="/portal/alert/resolve/{{ alert.id }}/" class="btn btn-success btn-sm">Resolve</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <p style="color:#bbb; padding: 20px 0; text-align:center;">No alerts on record.</p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Doctor Notes -->
+<div class="card">
+  <div class="card-title">Doctor Notes</div>
+  <form method="POST" action="/portal/note/{{ patient.id }}/">
+    {% csrf_token %}
+    <div class="form-group">
+      <label for="note_text">Add Clinical Note</label>
+      <textarea id="note_text" name="note_text" rows="3" placeholder="Enter note for patient..."></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">Save Note</button>
+  </form>
+
+  {% for note in notes %}
+  <div class="note-card" style="margin-top: 14px;">
+    <div class="note-meta">
+      {{ note.timestamp|date:"M d, Y H:i" }} — Dr. {{ note.doctor.name }}
+    </div>
+    <p style="font-size: 14px;">{{ note.note_text }}</p>
+  </div>
+  {% empty %}
+    <p style="color:#bbb; padding: 16px 0 0;">No notes yet.</p>
+  {% endfor %}
+</div>
+
+<script>
+const cgm24h = {{ cgm_24h_json|safe }};
+const cgm7d  = {{ cgm_7d_json|safe }};
+
+const HYPO  = { type: 'line', yMin: 70,  yMax: 70,  borderColor: 'rgba(192,57,43,0.55)',  borderWidth: 1.5, borderDash: [5,5], label: { display: false } };
+const HYPER = { type: 'line', yMin: 180, yMax: 180, borderColor: 'rgba(230,126,34,0.55)', borderWidth: 1.5, borderDash: [5,5], label: { display: false } };
+
+function buildChart(id, data, labelText) {
+  const ctx = document.getElementById(id).getContext('2d');
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: data.map(r => r.time),
+      datasets: [{
+        label: labelText,
+        data: data.map(r => r.glucose),
+        borderColor: '#2E86C1',
+        backgroundColor: 'rgba(46,134,193,0.08)',
+        borderWidth: 2,
+        tension: 0.4,
+        pointRadius: data.length > 100 ? 0 : 2,
+        fill: true,
+      }]
+    },
+    options: {
+      responsive: true,
+      animation: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => `${ctx.parsed.y.toFixed(1)} mg/dL`
+          }
+        }
+      },
+      scales: {
+        y: {
+          min: 40, max: 320,
+          title: { display: true, text: 'mg/dL', font: { size: 11 } },
+          grid: { color: '#F0F0F0' }
+        },
+        x: { ticks: { maxTicksLimit: 8, font: { size: 10 } }, grid: { display: false } }
+      }
+    }
+  });
+}
+
+buildChart('chart24h', cgm24h, '24h Glucose');
+buildChart('chart7d',  cgm7d,  '7-Day Glucose');
+</script>
+{% endblock %}

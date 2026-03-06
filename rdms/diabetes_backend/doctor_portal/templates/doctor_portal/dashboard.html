@@ -1,0 +1,90 @@
+{% extends "doctor_portal/base.html" %}
+{% block title %}Dashboard — RDMS{% endblock %}
+
+{% block content %}
+<div class="page-title">Patient Overview</div>
+
+<!-- Summary Stats -->
+<div class="grid grid-4" style="margin-bottom: 20px;">
+  <div class="stat-box" style="background: #D6E4F0;">
+    <div class="val" style="color: #1F4E79;">{{ total_patients }}</div>
+    <div class="lbl">Total Patients</div>
+  </div>
+  <div class="stat-box" style="background: #FADBD8;">
+    <div class="val" style="color: #C0392B;">{{ high_risk_count }}</div>
+    <div class="lbl">High Risk</div>
+  </div>
+  <div class="stat-box" style="background: #D5F5E3;">
+    <div class="val" style="color: #1E8449;">{{ in_range_count }}</div>
+    <div class="lbl">In Range</div>
+  </div>
+  <div class="stat-box" style="background: #FDEBD0;">
+    <div class="val" style="color: #E67E22;">{{ total_alerts }}</div>
+    <div class="lbl">Active Alerts</div>
+  </div>
+</div>
+
+<!-- Patient Table -->
+<div class="card">
+  <div class="card-title">Patients</div>
+  {% if patients %}
+  <table>
+    <thead>
+      <tr>
+        <th>Patient</th>
+        <th>Latest Glucose</th>
+        <th>Trend</th>
+        <th>Last Reading</th>
+        <th>Alerts</th>
+        <th>Risk</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in patients %}
+      <tr>
+        <td>
+          <strong>{{ p.name }}</strong><br>
+          <small style="color:#888;">{{ p.email }}</small>
+        </td>
+        <td>
+          {% if p.latest_glucose %}
+            <span class="glucose-{{ p.glucose_status }}" style="font-size: 18px;">
+              {{ p.latest_glucose }} <small>mg/dL</small>
+            </span>
+          {% else %}
+            <span style="color:#bbb;">No data</span>
+          {% endif %}
+        </td>
+        <td style="font-size: 20px;" title="{{ p.trend }}">{{ p.trend_arrow }}</td>
+        <td>
+          {% if p.last_reading_at %}
+            <small>{{ p.last_reading_at|date:"M d, H:i" }}</small>
+          {% else %}
+            <small style="color:#bbb;">—</small>
+          {% endif %}
+        </td>
+        <td>
+          {% if p.unresolved_alerts > 0 %}
+            <span class="badge badge-red">{{ p.unresolved_alerts }} alert{{ p.unresolved_alerts|pluralize }}</span>
+          {% else %}
+            <span class="badge badge-green">Clear</span>
+          {% endif %}
+        </td>
+        <td>
+          <span class="badge badge-{% if p.risk == 'high' %}red{% elif p.risk == 'medium' %}orange{% else %}green{% endif %}">
+            {{ p.risk|upper }}
+          </span>
+        </td>
+        <td>
+          <a href="/portal/patient/{{ p.id }}/" class="btn btn-primary btn-sm">View →</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p style="color: #888; text-align: center; padding: 30px;">No patient accounts found. Add patients via the Django admin.</p>
+  {% endif %}
+</div>
+{% endblock %}

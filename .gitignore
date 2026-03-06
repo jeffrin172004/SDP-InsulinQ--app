@@ -1,0 +1,63 @@
+# Python / Django
+*.py[cod]
+__pycache__/
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.Python
+venv/
+env/
+ENV/
+sdp/
+*.sqlite3
+db.sqlite3
+*.log
+.env
+*.pot
+*.pyc
+staticfiles/
+media/
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+*.iml
+*.lock
+pubspec.lock
+
+# Flutter Web
+diabetes_app/build/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# ESP32 / PlatformIO
+.pio/
+.pioenvs/
+.piolibdeps/
+.clang_complete
+.gcc-flags.json
+*.bin
+*.elf
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Secrets & Config
+*.pem
+*.key
+.env
+.env.local

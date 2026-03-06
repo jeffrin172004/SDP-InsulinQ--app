@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}RDMS Doctor Portal{% endblock %}</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --blue-dark: #1F4E79;
+      --blue-mid: #2E86C1;
+      --blue-light: #D6E4F0;
+      --green: #1E8449;
+      --green-light: #D5F5E3;
+      --red: #C0392B;
+      --red-light: #FADBD8;
+      --orange: #E67E22;
+      --orange-light: #FDEBD0;
+      --grey-bg: #F2F3F4;
+      --grey-border: #D5D8DC;
+      --text: #2C3E50;
+    }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--grey-bg); color: var(--text); font-size: 14px; }
+
+    /* NAV */
+    .nav { background: var(--blue-dark); padding: 0 28px; display: flex; align-items: center; height: 58px; gap: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+    .nav .brand { color: white; font-size: 18px; font-weight: 700; text-decoration: none; margin-right: auto; }
+    .nav a { color: #A8D8F0; text-decoration: none; font-size: 13px; font-weight: 500; padding: 6px 12px; border-radius: 6px; transition: background 0.15s; }
+    .nav a:hover { background: rgba(255,255,255,0.1); color: white; }
+    .nav .nav-user { color: #cde; font-size: 13px; }
+
+    /* LAYOUT */
+    .container { max-width: 1400px; margin: 0 auto; padding: 24px 20px; }
+    .page-title { font-size: 22px; font-weight: 700; color: var(--blue-dark); margin-bottom: 20px; }
+    .page-subtitle { font-size: 13px; color: #888; margin-bottom: 20px; }
+
+    /* CARDS */
+    .card { background: white; border-radius: 12px; padding: 22px 24px; box-shadow: 0 1px 6px rgba(0,0,0,0.08); margin-bottom: 20px; }
+    .card-title { font-size: 15px; font-weight: 700; color: var(--blue-dark); margin-bottom: 16px; padding-bottom: 10px; border-bottom: 2px solid var(--blue-light); }
+
+    /* GRID */
+    .grid { display: grid; gap: 18px; }
+    .grid-2 { grid-template-columns: 1fr 1fr; }
+    .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+    /* STAT BOX */
+    .stat-box { text-align: center; padding: 20px 16px; border-radius: 12px; }
+    .stat-box .val { font-size: 34px; font-weight: 800; line-height: 1.1; }
+    .stat-box .lbl { font-size: 11px; color: #666; margin-top: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    /* BADGES */
+    .badge { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
+    .badge-red    { background: var(--red-light);    color: var(--red); }
+    .badge-orange { background: var(--orange-light); color: var(--orange); }
+    .badge-green  { background: var(--green-light);  color: var(--green); }
+    .badge-blue   { background: var(--blue-light);   color: var(--blue-dark); }
+
+    /* TABLE */
+    table { width: 100%; border-collapse: collapse; }
+    th { background: var(--blue-dark); color: white; padding: 10px 14px; text-align: left; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+    th:first-child { border-radius: 8px 0 0 0; }
+    th:last-child  { border-radius: 0 8px 0 0; }
+    td { padding: 11px 14px; border-bottom: 1px solid #EAECEE; }
+    tbody tr:hover td { background: #F0F6FF; }
+    tbody tr:last-child td { border-bottom: none; }
+
+    /* FORMS */
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: #555; margin-bottom: 5px; }
+    input[type=text], input[type=email], input[type=password], textarea, select {
+      width: 100%; padding: 9px 12px; border: 1px solid var(--grey-border); border-radius: 8px;
+      font-family: inherit; font-size: 13px; transition: border 0.15s; background: white;
+    }
+    input:focus, textarea:focus { outline: none; border-color: var(--blue-mid); box-shadow: 0 0 0 3px rgba(46,134,193,0.12); }
+    textarea { resize: vertical; min-height: 80px; }
+
+    /* BUTTONS */
+    .btn { display: inline-block; padding: 8px 18px; border: none; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; text-decoration: none; transition: opacity 0.15s, transform 0.1s; }
+    .btn:hover { opacity: 0.88; transform: translateY(-1px); }
+    .btn-primary  { background: var(--blue-dark);  color: white; }
+    .btn-success  { background: var(--green);       color: white; }
+    .btn-danger   { background: var(--red);         color: white; }
+    .btn-sm { padding: 5px 12px; font-size: 12px; }
+
+    /* MESSAGES */
+    .messages { list-style: none; margin-bottom: 16px; }
+    .messages li { padding: 10px 14px; border-radius: 8px; margin-bottom: 8px; font-size: 13px; }
+    .messages .success { background: var(--green-light); color: var(--green); }
+    .messages .error   { background: var(--red-light);   color: var(--red); }
+
+    /* GLUCOSE VALUE COLOURS */
+    .glucose-low    { color: var(--red); font-weight: 800; }
+    .glucose-normal { color: var(--green); font-weight: 700; }
+    .glucose-high   { color: var(--orange); font-weight: 800; }
+
+    /* NOTES */
+    .note-card { border-left: 4px solid var(--blue-mid); padding: 10px 14px; margin-top: 12px; background: #F0F6FF; border-radius: 0 8px 8px 0; }
+    .note-meta { font-size: 11px; color: #888; margin-bottom: 4px; }
+
+    @media (max-width: 768px) {
+      .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <nav class="nav">
+    <a class="brand" href="/portal/dashboard/">🩺 RDMS</a>
+    <a href="/portal/dashboard/">Dashboard</a>
+    <span class="nav-user">Dr. {{ request.user.name }}</span>
+    <a href="/portal/logout/">Logout</a>
+  </nav>
+
+  <div class="container">
+    {% if messages %}
+    <ul class="messages">
+      {% for msg in messages %}
+      <li class="{{ msg.tags }}">{{ msg }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </div>
+</body>
+</html>
