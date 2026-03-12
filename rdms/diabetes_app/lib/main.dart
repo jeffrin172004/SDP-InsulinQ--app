@@ -28,13 +28,15 @@ class RDMSApp extends StatelessWidget {
       child: MaterialApp(
         title: 'Diabetes Monitor',
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(
+        themeMode: ThemeMode.dark,
+        darkTheme: ThemeData(
           colorScheme: ColorScheme.fromSeed(
             seedColor: const Color(0xFF1F4E79),
-            primary: const Color(0xFF1F4E79),
+            brightness: Brightness.dark,
           ),
           useMaterial3: true,
           fontFamily: 'Roboto',
+          scaffoldBackgroundColor: const Color(0xFF121212),
           appBarTheme: const AppBarTheme(
             backgroundColor: Color(0xFF1F4E79),
             foregroundColor: Colors.white,

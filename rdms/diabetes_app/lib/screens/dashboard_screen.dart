@@ -138,18 +138,33 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _navCard(BuildContext ctx, String label, IconData icon, String route, Color color) {
+    final isDark = Theme.of(ctx).brightness == Brightness.dark;
     return GestureDetector(
       onTap: () => Navigator.pushNamed(ctx, route),
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
           borderRadius: BorderRadius.circular(14),
-          boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 6, offset: const Offset(0, 2))],
+          border: isDark ? Border.all(color: color.withOpacity(0.3), width: 1.5) : null,
+          boxShadow: [
+            BoxShadow(
+              color: isDark ? color.withOpacity(0.15) : Colors.black.withOpacity(0.06),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            )
+          ],
         ),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
           Icon(icon, color: color, size: 30),
           const SizedBox(height: 6),
-          Text(label, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+          Text(
+            label,
+            style: TextStyle(
+              fontWeight: FontWeight.w600,
+              fontSize: 13,
+              color: isDark ? Colors.white.withOpacity(0.9) : Colors.black87,
+            ),
+          ),
         ]),
       ),
     );
